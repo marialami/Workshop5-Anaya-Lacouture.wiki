@@ -1,1 +1,1 @@
-aqui ponemos la introduccion, contexto y podemos poner los materiales utilizados
+For this workshop, we are asked to create a two-layer controller for temperature monitoring that integrates IoT, enabling remote supervision through a dashboard developed on ThingSpeak.
