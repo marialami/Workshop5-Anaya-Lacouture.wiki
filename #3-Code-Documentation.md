@@ -68,3 +68,135 @@ void sendTemperature() {
 Finally, sendTemperature uses the write function to send the temperature data as bytes when requested by the ESP32.
 
 ## ESP32 Code
+
+The following is the code implemented in the ESP32.
+
+```
+#include <Wire.h>
+#include <WiFi.h>
+#include <ThingSpeak.h>
+
+const char* ssid = "Georgie";
+const char* password = "jorge1234";
+unsigned long channelID = 2718616;
+const char* WriteAPIKey ="WUFAO4LLJO6SYA81";
+
+const int ledPin = 15; 
+float temperature = 0.0;
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+  Serial.println("\nConnected to WiFi");
+
+  Wire.begin(21, 22); 
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  requestTemperature(); 
+  checkTemperatureAndAlert();
+  sendToThingSpeak(temperature); 
+  delay(1000); 
+}
+
+void requestTemperature() {
+  Wire.requestFrom(8, sizeof(float)); 
+  if (Wire.available() == 4) {
+    Wire.readBytes((byte *)&temperature, sizeof(temperature));
+    Serial.print("Temperature: ");
+    Serial.println(temperature);
+  }
+}
+
+void checkTemperatureAndAlert() {
+  if (temperature > 30.0) {
+    digitalWrite(ledPin, HIGH); 
+  } else {
+    digitalWrite(ledPin, LOW);  
+  }
+}
+
+void sendToThingSpeak(float temp) {
+  ThingSpeak.writeFields(channelID,WriteAPIKey);
+  ThingSpeak.setField(1,temp);
+}
+
+```
+
+We will now break down each segment of the code.
+
+```
+#include <Wire.h>
+#include <WiFi.h>
+#include <ThingSpeak.h>
+```
+These libraries allow I2C communication, WiFi connection and connection to the ThingSpeak API.
+
+```
+const char* ssid = "Georgie";
+const char* password = "jorge1234";
+unsigned long channelID = 2718616;
+const char* WriteAPIKey ="WUFAO4LLJO6SYA81";
+```
+This segment defines the data used for WiFi connection and ThingSpeak interaction. The "ssid" and "password" values save the WiFi credentials while the "channelID" and "WriteAPIKey" are used to send data to ThingSpeak through a specific channel.
+
+```
+const int ledPin = 15; 
+
+float temperature = 0.0;
+```
+The first of these lines define the pin used to turn the alert LED on and off. The second one creates the variable where the temperature received from the Arduino will be stored.
+
+```
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+  Serial.println("\nConnected to WiFi");
+
+  Wire.begin(21, 22); 
+  pinMode(ledPin, OUTPUT);
+}
+```
+The setup function initializes the serial communication, connects to the wifi network and confirms the connection by printing a confirmation message. Afterwards, the I2C interface in the ESP32 is configured by setting the pins 21 and 22 for this communication. Finally, the LED pin defined earlier is set as an output.
+
+```
+void loop() {
+  requestTemperature(); 
+  checkTemperatureAndAlert();
+  sendToThingSpeak(temperature); 
+  delay(1000); 
+}
+```
+The main loop contains three functions which will be explained later, as well as a one second delay after each loop.
+
+```
+void requestTemperature() {
+  Wire.requestFrom(8, sizeof(float)); 
+  if (Wire.available() == 4) {
+    Wire.readBytes((byte *)&temperature, sizeof(temperature));
+    Serial.print("Temperature: ");
+    Serial.println(temperature);
+  }
+}
+```
+The requestTemperature function requests the bytes of information from the Arduino with address 8. The bytes are read and printed into the serial console.
+
+```
+void checkTemperatureAndAlert() {
+  if (temperature > 30.0) {
+    digitalWrite(ledPin, HIGH); 
+  } else {
+    digitalWrite(ledPin, LOW);  
+  }
+}
+```
+This function verifies if the temperature reading is over 30°C, which is the threshold defined for the alert. If the temperature is over 30°C then the LED will be turned on. If not, the LED will stay off.
+
+```
+void sendToThingSpeak(float temp) {
+  ThingSpeak.writeFields(channelID,WriteAPIKey);
+  ThingSpeak.setField(1,temp);
+}
+```
+Finally, this function sends the temperature reading to ThingSpeak through the specific channel with the ID and APIKey defined earlier. The temperature is assigned to field 1 in the channel.
