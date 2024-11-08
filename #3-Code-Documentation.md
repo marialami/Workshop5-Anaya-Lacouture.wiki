@@ -100,7 +100,7 @@ void loop() {
   requestTemperature(); 
   checkTemperatureAndAlert();
   sendToThingSpeak(temperature); 
-  delay(5000); 
+  delay(1000); 
 }
 
 void requestTemperature() {
