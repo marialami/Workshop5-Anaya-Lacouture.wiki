@@ -80,6 +80,8 @@ const char* ssid = "Georgie";
 const char* password = "jorge1234";
 unsigned long channelID = 2718616;
 const char* WriteAPIKey ="WUFAO4LLJO6SYA81";
+WiFiClient cliente;
+
 
 const int ledPin = 15; 
 float temperature = 0.0;
@@ -91,13 +93,14 @@ void setup() {
 
   Wire.begin(21, 22); 
   pinMode(ledPin, OUTPUT);
+  ThingSpeak.begin(cliente);
 }
 
 void loop() {
   requestTemperature(); 
   checkTemperatureAndAlert();
   sendToThingSpeak(temperature); 
-  delay(1000); 
+  delay(5000); 
 }
 
 void requestTemperature() {
@@ -106,12 +109,15 @@ void requestTemperature() {
     Wire.readBytes((byte *)&temperature, sizeof(temperature));
     Serial.print("Temperature: ");
     Serial.println(temperature);
+  } else {
+    Serial.println("Error reading temperature data.");
+    temperature = -100.0; 
   }
 }
 
 void checkTemperatureAndAlert() {
   if (temperature > 30.0) {
-    digitalWrite(ledPin, HIGH); 
+    Serial.println("Temperatura pasa los 30 grados"); 
   } else {
     digitalWrite(ledPin, LOW);  
   }
