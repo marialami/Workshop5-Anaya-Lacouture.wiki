@@ -9,6 +9,5 @@ For the creation of this system, the following components will be used:
 * ESP32
 * Arduino Uno
 * Temperature Sensor
-* LED Actuator 
 
 For this system, the Arduino Uno will be in charge of collecting the data, which will then be sent to the ESP32. The ESP32 will then send the data to ThingSpeak, so all the information can be displayed in real-time as well as the alerts when the data collected reaches certain value.
